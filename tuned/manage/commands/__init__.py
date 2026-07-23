@@ -1,4 +1,5 @@
 from tuned.manage.commands.create_su import create_superuser
+from tuned.manage.commands.reset_admin_password import reset_admin_password
 from tuned.manage.commands.create_users import create_users
 from tuned.manage.commands.create_content import create_content  # academic levels + deadlines
 from tuned.manage.commands.create_prices import create_prices
@@ -13,6 +14,7 @@ from tuned.manage.commands.create_payment_methods import create_payment_methods
 
 __all__ = [
     "create_superuser",
+    "reset_admin_password",
     "create_users",
     "create_content",
     "create_prices",

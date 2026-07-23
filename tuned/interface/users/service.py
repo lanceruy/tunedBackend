@@ -306,5 +306,33 @@ class UserService:
         ))
         self._repo.save()
         return {"profile_pic_url": user.get_profile_pic_url()}
+
+    def reset_admin_password(self, user_id: str, new_password: str, locale: BaseRequestDTO) -> bool:
+        new_hash = generate_password_hash(new_password)
+        _ = self._repo.update_user(
+            UpdateUserDTO(user_id=user_id, password_hash=new_hash),
+            actor_id=user_id
+        )
+
+        self._audit.activity_log.log(ActivityLogCreateDTO(
+            user_id=user_id,
+            action=Variables.PASSWORD_CHANGE_ACTION,
+            entity_type=Variables.USER_ENTITY_TYPE,
+            entity_id=user_id,
+            before=None,
+            after=None,
+            ip_address=locale.ip_address,
+            user_agent=locale.user_agent,
+            created_by=user_id
+        ))
+        self._repo.save()
+
+        try:
+            get_event_bus().emit("user.password_changed", {"user_id": str(user_id)})
+        except Exception as exc:
+            logger.error("[UserService.reset_admin_password] Event emit failed: %r", exc)
+
+        return True
+
     def get_admin_user(self) -> User:
         return self._repo.get_admin_user()
